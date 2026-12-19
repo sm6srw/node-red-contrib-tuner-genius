@@ -9,7 +9,7 @@ Requires Node.js 18 or newer and Node-RED 3.1.0 or newer.
 
 ## Nodes
 
-- **tuner-genius-server** (config): host, port (default 9010), auto connect, status poll interval (default 1000 ms, 0 = off).
+- **tuner-genius-server** (config): automatic address or host and port (default 9010), auto connect, status poll interval (default 1000 ms, 0 = off). Automatic address listens for Tuner Genius broadcasts on UDP port 9010 and connects to the first device found, using its advertised IP and port (default 9010). Discovery runs again after a disconnect and may select a different device. Broadcasts must reach the Node-RED host; use a manual address if discovery is unavailable or a specific device is required.
 - **tuner-genius-status**: subscribes to one status property per node (`fwd`, `peak`, `swr`, `state`, `bypass`, `bandA`, `antA`, ... or *all*). Emits `msg.payload` (the value), `msg.topic` (the property name) and `msg.previous`. With *all*, `msg.payload` is the whole status object and `msg.topic` is `status`. With the `message` property it emits the free text the tuner sends (`M|<text>`, e.g. `Tuned SWR: 1.05:1` after a tune) as `msg.payload`, with `msg.topic` set to `message`; every message is emitted. By default it only emits when the value changes; an optional deadband suppresses small numeric changes. A start delay (default 1000 ms) holds back the first output after deploy so that downstream nodes, such as dashboard widgets, can initialize. Any input emits the last known value and refreshes from the device.
 - **tuner-genius-info**: emits the device info once after connecting, either as an object or as a single property (`msg.payload` is the value, `msg.topic` the property name). Any input re-reads and emits it. Has the same start delay as the status node.
 - **tuner-genius-control**: sends a command to the tuner. The action is fixed in the node, or taken from `msg.topic` when the node is set to `msg.topic`; a fixed action always wins over `msg.topic`.
@@ -66,14 +66,14 @@ Values and units as described in the TGXL API documentation.
 
 Commands are sent as `C<seq>|<command>` terminated by a bare LF (a trailing CR makes the device answer `Invalid command`). The device answers `R<seq>|<result>|<message>`, except for `status`, which is answered with an `S<n>|status key=value ...` line.
 
-Not yet supported: UDP discovery (broadcast on port 9010), `auth` (authentication is only required when connecting from outside the local network) and the `M|<message>` warning/info lines.
+Not yet supported: `auth` (authentication is only required when connecting from outside the local network).
 
 ## Example
 
 An example flow is included. After installing, use **Import → Examples → node-red-contrib-tuner-genius** in the editor.
 It shows one status node per property (`fwd`, `swr`, `state`), a status node for the whole object, the info node and
 control nodes with inject buttons for operate, bypass, activate and autotune. Set the host of the
-**tuner genius** server node to your tuner before deploying. The flow is in
+**tuner genius** server node to your tuner or enable automatic address before deploying. The flow is in
 [examples/tuner-genius-example.json](examples/tuner-genius-example.json).
 
 ## Install
