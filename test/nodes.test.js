@@ -157,6 +157,29 @@ describe("nodes", () => {
             ]);
         });
 
+        test.each([
+            ["numeric property", { property: "swr" }, [["swr", 1.5], ["swr", 2]]],
+            ["text property", { property: "flexA" }, [["flexA", "Radio A"], ["flexA", "Radio B"]]],
+            ["whole status", { property: "*" }, [
+                ["status", { swr: 1.5, flexA: "Radio A" }],
+                ["status", { swr: 2, flexA: "Radio B" }],
+            ]],
+            ["unset property", {}, [
+                ["status", { swr: 1.5, flexA: "Radio A" }],
+                ["status", { swr: 2, flexA: "Radio B" }],
+            ]],
+        ])("%s ignores device messages", async (_name, config, expected) => {
+            const { out, srv } = await load({ ...config, startDelay: 0 });
+            const first = { swr: 1.5, flexA: "Radio A" };
+            const second = { swr: 2, flexA: "Radio B" };
+            srv.updatesEventEmitter.emit("status", first);
+            srv.updatesEventEmitter.emit("message", "Tuned SWR: 1.05:1");
+            srv.updatesEventEmitter.emit("status", first);
+            srv.updatesEventEmitter.emit("status", second);
+            await tick();
+            expect(out.map((m) => [m.topic, m.payload])).toEqual(expected);
+        });
+
         test("single property only emits changes", async () => {
             const { out, srv } = await load({ property: "swr" });
             const emit = (s) => srv.updatesEventEmitter.emit("status", s);

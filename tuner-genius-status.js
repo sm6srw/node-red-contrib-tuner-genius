@@ -53,7 +53,7 @@ module.exports = (RED) => {
                 this.send({ topic: "message", payload: text });
             };
             const onMessage = (text) => {
-                if (ready) sendMessage(text);
+                if (ready && messageMode) sendMessage(text);
             };
 
             const onConnected = () => {
